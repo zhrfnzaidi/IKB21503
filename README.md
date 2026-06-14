@@ -32,10 +32,10 @@ data protection, and output encoding, following OWASP guidelines.
 | Access Control (RBAC) | ✅ Implemented | Admin vs Normal User permissions enforced |
 | Error Handling | ✅ Implemented | Custom 403/404/500 pages, no stack traces exposed |
 | Sensitive Data Protection | ✅ Implemented | Passwords hashed, secrets via `.env` |
-| File Upload Security | 🔄 In Progress | MIME validation, size limits, UUID renaming |
-| Configuration Security | 🔄 In Progress | `.env` for secrets, `DEBUG` controlled via environment |
-| Logging & Monitoring | 🔄 In Progress | Logging of failed logins & admin actions |
-| Dependency Management | 🔄 In Progress | Dependency scanning (OWASP Dependency-Check / Snyk) |
+| File Upload Security | ✅ Implemented | MIME validation, size limits, UUID renaming |
+| Configuration Security | ✅ Implemented | `.env` for secrets, `DEBUG` controlled via environment |
+| Logging & Monitoring | ✅ Implemented | Logging of failed logins & admin actions |
+| Dependency Management | ✅ Implemented | Dependency scanning (OWASP Dependency-Check / Snyk) |
 | Output Encoding | ✅ Implemented | Django template auto-escaping (XSS prevention) |
 
 ---
