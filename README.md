@@ -132,7 +132,7 @@ manage.py        - Django management script
 | zaim zharfan| 52215225268 | zhrfnzaidi | Member 3 |
 | dinie zikri | 52215225364 | Diniezikri11 | Member 1 |
 | mirza ilham | 52215225291 | Rinkishizika | Member 4 |
-| abdul muhaimin | 52215225 | muheikeladi | Member 2 |
+| abdul muhaimin | 52227225179 | muheikeladi | Member 2 |
 
 
 ## 7. Course Information
