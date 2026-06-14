@@ -503,7 +503,7 @@
     {% endif %}
 
     <!-- Form -->
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
       {% csrf_token %}
 
       <!-- Product Name -->
@@ -599,6 +599,32 @@
         </div>
 
       </div>
+
+      </div>
+
+      <div class="form-divider"></div>
+
+      <!-- Product Image -->
+      <div class="field">
+        <label for="image">Product Image (optional)</label>
+        <input
+          type="file"
+          id="image"
+          name="image"
+          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+          style="width:100%; background: var(--bg-input); border:1px solid var(--border); border-radius:7px; padding:0.65rem 0.9rem; font-size:0.8rem; color: var(--text-muted); font-family:'Inter',sans-serif;"
+        />
+        <div class="field-meta">
+          <span class="char-count">JPG or PNG only, max 2MB</span>
+        </div>
+        {% if item.image %}
+        <div style="margin-top:0.6rem;">
+          <img src="{{ item.image.url }}" alt="Current product image" style="max-width:120px; border-radius:6px; border:1px solid var(--border);" />
+          <p style="font-size:0.68rem; color: var(--text-muted); margin-top:0.3rem;">Current image (uploading a new one will replace it)</p>
+        </div>
+        {% endif %}
+      </div>
+
 
       <!-- Buttons -->
       <div class="btn-group">

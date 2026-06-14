@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Security Logs — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep: #0a0e1a;
+      --bg-card: #111827;
+      --bg-input: #1a2233;
+      --border: #1e3050;
+      --border-light: #243554;
+      --accent: #00d4ff;
+      --accent-dim: rgba(0, 212, 255, 0.10);
+      --text-primary: #e8edf5;
+      --text-muted: #8899aa;
+      --text-label: #aab8cc;
+      --warn-text: #f59e0b;
+      --error-text: #f87171;
+      --success-text: #22c55e;
+    }
+
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      padding: 2rem 1.5rem;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .breadcrumb {
+      max-width: 900px;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .breadcrumb a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .breadcrumb a:hover { color: var(--accent); }
+
+    .breadcrumb-sep { font-size: 0.7rem; color: var(--border-light); }
+    .breadcrumb-current { font-size: 0.75rem; color: var(--text-label); }
+
+    .card {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.05), 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .header { margin-bottom: 1.5rem; }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .log-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      max-height: 600px;
+      overflow-y: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      line-height: 1.7;
+    }
+
+    .log-line {
+      padding: 0.25rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      word-break: break-all;
+      color: var(--text-label);
+    }
+    .log-line:last-child { border-bottom: none; }
+
+    .log-line.warning { color: var(--warn-text); }
+    .log-line.error { color: var(--error-text); }
+    .log-line.success { color: var(--success-text); }
+
+    .log-empty {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2rem 0;
+      font-size: 0.85rem;
+    }
+
+    .badge-count {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="breadcrumb">
+    <a href="{% url 'dashboard' %}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+      </svg>
+      Dashboard
+    </a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">Security Logs</span>
+  </nav>
+
+  <div class="card">
+    <div class="header">
+      <p class="eyebrow">Admin Panel</p>
+      <h1 class="title">Security &amp; Audit Logs <span class="badge-count">{{ log_lines|length }} entries</span></h1>
+      <p class="subtitle">Showing the most recent log entries (newest first). Login attempts, item changes, and admin actions are recorded here.</p>
+    </div>
+
+    <div class="log-box">
+      {% if log_lines %}
+        {% for line in log_lines %}
+          {% if "FAILED" in line or "WARNING" in line %}
+            <div class="log-line warning">{{ line }}</div>
+          {% elif "ERROR" in line %}
+            <div class="log-line error">{{ line }}</div>
+          {% elif "SUCCESS" in line or "CREATED" in line %}
+            <div class="log-line success">{{ line }}</div>
+          {% else %}
+            <div class="log-line">{{ line }}</div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <div class="log-empty">No log entries found.</div>
+      {% endif %}
+    </div>
+  </div>
+
+</body>
+</html>
