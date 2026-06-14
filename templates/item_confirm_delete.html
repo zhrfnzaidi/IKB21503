@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delete Product — Secure Identity Access Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep:       #0a0e1a;
+      --bg-card:       #111827;
+      --bg-input:      #1a2233;
+      --border:        #1e3050;
+      --border-light:  #243554;
+      --accent:        #00d4ff;
+      --accent-dim:    rgba(0, 212, 255, 0.10);
+      --text-primary:  #e8edf5;
+      --text-muted:    #8899aa;
+      --text-label:    #aab8cc;
+      --danger:        #ef4444;
+      --danger-dim:    rgba(239, 68, 68, 0.10);
+      --danger-mid:    rgba(239, 68, 68, 0.18);
+      --danger-border: rgba(239, 68, 68, 0.40);
+      --danger-glow:   rgba(239, 68, 68, 0.25);
+      --scan-color:    rgba(239, 68, 68, 0.06);
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      background-image:
+        linear-gradient(rgba(0, 212, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+      width: 100%;
+      max-width: 460px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .breadcrumb a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb a svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+    }
+
+    .breadcrumb a:hover { color: var(--accent); }
+
+    .breadcrumb-sep     { font-size: 0.7rem; color: var(--border-light); }
+    .breadcrumb-current { font-size: 0.75rem; color: var(--text-label); }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      padding: 2.5rem 2.25rem 2.25rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(239, 68, 68, 0.05),
+        0 20px 60px rgba(0, 0, 0, 0.6),
+        0 0 80px rgba(239, 68, 68, 0.06);
+    }
+
+    /* Red scan-line — signals danger context */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -100%;
+      left: 0; right: 0;
+      height: 40%;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        var(--scan-color) 50%,
+        transparent 100%
+      );
+      animation: scan 2.4s ease-in-out forwards;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top danger accent line */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--danger), transparent);
+    }
+
+    @keyframes scan {
+      0%   { top: -40%; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { top: 110%; opacity: 0; }
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      background: var(--danger-dim);
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+
+    .icon-wrap svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--danger);
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--danger);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Product preview card ── */
+    .product-preview {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .product-preview-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.6rem;
+    }
+
+    .product-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+      word-break: break-word;
+    }
+
+    .product-meta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.75rem;
+    }
+
+    .meta-pill svg {
+      width: 12px;
+      height: 12px;
+      stroke: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .meta-pill-label {
+      color: var(--text-muted);
+      margin-right: 0.15rem;
+    }
+
+    .meta-pill-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ── Warning notice ── */
+    .warning-notice {
+      position: relative;
+      z-index: 1;
+      background: var(--danger-dim);
+      border: 1px solid var(--danger-border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--danger);
+      line-height: 1.5;
+    }
+
+    .warning-notice svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── Buttons ── */
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-cancel svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-delete {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      background: var(--danger);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: opacity 0.2s, box-shadow 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-delete svg {
+      width: 15px;
+      height: 15px;
+      stroke: #fff;
+    }
+
+    .btn-delete:hover {
+      opacity: 0.9;
+      box-shadow: 0 0 20px var(--danger-glow);
+    }
+
+    .btn-delete:active { transform: scale(0.98); }
+
+    /* Countdown lock on the delete button */
+    .btn-delete:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-delete-label { pointer-events: none; }
+
+    /* ── Status bar ── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1.75rem;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--danger);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .card { padding: 2rem 1.5rem 1.75rem; }
+      .title { font-size: 1.05rem; }
+      .btn-group { flex-direction: column-reverse; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card::before, .status-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a href="{% url 'dashboard' %}">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+      </svg>
+      Dashboard
+    </a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">Delete Product</span>
+  </nav>
+
+  <div class="card">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="icon-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21
+               c.342.052.682.107 1.022.166m-1.022-.165L18.16
+               19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25
+               2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108
+               48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114
+               1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5
+               0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964
+               0 00-3.32 0c-1.18.037-2.09 1.022-2.09
+               2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+        </svg>
+      </div>
+      <p class="eyebrow">Destructive Action</p>
+      <h1 class="title">Delete Product</h1>
+      <p class="subtitle">This action cannot be undone</p>
+    </div>
+
+    <!-- Product being deleted -->
+    <div class="product-preview">
+      <p class="product-preview-label">Targeted product</p>
+      <p class="product-name">{{ item.name }}</p>
+      <div class="product-meta">
+        <div class="meta-pill">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3
+                 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25
+                 -4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179
+                 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142
+                 0l-5.571 3-5.571-3"/>
+          </svg>
+          <span class="meta-pill-label">Qty</span>
+          <span class="meta-pill-value">{{ item.quantity }}</span>
+        </div>
+        <div class="meta-pill">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879
+                 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536
+                 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003
+                 -.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879
+                 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="meta-pill-label">Price</span>
+          <span class="meta-pill-value">RM {{ item.price }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warning notice -->
+    <div class="warning-notice">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374
+             1.948 3.374h14.71c1.73 0 2.813-1.874 1.948
+             -3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898
+             0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+      </svg>
+      Deleting this product will permanently remove it from your inventory. This action cannot be reversed.
+    </div>
+
+    <!-- Confirm form -->
+    <form method="POST">
+      {% csrf_token %}
+      <div class="btn-group">
+        <a href="{% url 'dashboard' %}" class="btn-cancel">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+          Cancel
+        </a>
+        <button type="submit" class="btn-delete" id="btn-delete" disabled>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21
+                 c.342.052.682.107 1.022.166m-1.022-.165L18.16
+                 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25
+                 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108
+                 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114
+                 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5
+                 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964
+                 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09
+                 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+          </svg>
+          <span class="btn-delete-label" id="btn-label">Delete (3)</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="status-bar">
+      <span class="status-dot"></span>
+      CAUTION &nbsp;·&nbsp; DESTRUCTIVE OPERATION
+    </div>
+
+  </div>
+
+  <script>
+    // ── Delete button countdown lock ──
+    // Forces the user to wait 3 seconds before they can confirm deletion
+    const btn   = document.getElementById('btn-delete');
+    const label = document.getElementById('btn-label');
+    let count   = 3;
+
+    const countdown = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(countdown);
+        btn.disabled      = false;
+        label.textContent = 'Yes, Delete';
+      } else {
+        label.textContent = `Delete (${count})`;
+      }
+    }, 1000);
+  </script>
+
+</body>
+</html>
